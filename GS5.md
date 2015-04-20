@@ -51,7 +51,7 @@ remotebuild=$(./steamcmd.sh +login anonymous +app_info_print "${APPID}" \
 if [ -z "${remotebuild}" ] && [ "${localbuild}" != "${remotebuild}" ]; then
     ./steamcmd.sh +login anonymous +force_install_dir ../${GAME} \
     +app_update ${APPID} +quit
-    touch /run/steam/restart_${GAME}
+    touch /home/steam/restart_${GAME}
 fi
 ```
 ## The cron job that calls the update script
@@ -60,14 +60,14 @@ fi
 update ()
 {
     su - steam -c "/home/steam/update.sh ${APPID} ${GAME}"
-    if [ -f /run/steam/restart_${GAME} ]; then
+    if [ -f /home/steam/restart_${GAME} ]; then
         #todo: do this better / handle shards
         if [ "${GAME}" == "csgo" ]; then
             /etc/init.d/csgods restart
         elif [ "${GAME}" == "fof" ]; then
             /etc/init.d/fistfulds restart
         fi
-        rm /run/steam/restart_${GAME}
+        rm /home/steam/restart_${GAME}
     fi
 }
 

@@ -42,12 +42,12 @@ APPID="$1"
 GAME="$2"
 cd steamcmd
 localbuild=$(grep buildid "${HOME}/${GAME}/steamapps/appmanifest_${APPID}.acf"\
-             | tr '[:blank:]"' ' ' | tr -s ' ' | awk '{print $2}')
+             | tr '[:blank:]"' ' ' | awk '{print $2}')
 remotebuild=$(./steamcmd.sh +login anonymous +app_info_print "${APPID}" \
               +app_info_print "${APPID}" +quit | grep -EA 1000 \
               "^\s+\"branches\"$" | grep -EA 5 "^\s+\"public\"$" | grep -m 1 \
               -EB 10 "^\s+}$" | grep -E "^\s+\"buildid\"\s+" | \
-              tr '[:blank:]"' ' ' | tr -s ' ' | awk '{print $2}')
+              tr '[:blank:]"' ' ' | awk '{print $2}')
 if [ -z "${remotebuild}" ] && [ "${localbuild}" != "${remotebuild}" ]; then
     ./steamcmd.sh +login anonymous +force_install_dir ../${GAME} \
     +app_update ${APPID} +quit
@@ -93,12 +93,12 @@ else
 fi
 cd steamcmd
 localbuild=$(grep buildid "${HOME}/${GAME}/steamapps/appmanifest_${APPID}.acf"\
-             | tr '[:blank:]"' ' ' | tr -s ' ' | awk '{print $2}')
+             | tr '[:blank:]"' ' ' | awk '{print $2}')
 remotebuild=$(./steamcmd.sh +login anonymous +app_info_print "${APPID}" \
               +app_info_print "${APPID}" +quit | grep -EA 1000 \
               "^\s+\"branches\"$" | grep -EA 5 "^\s+\"public\"$" | grep -m 1 \
               -EB 10 "^\s+}$" | grep -E "^\s+\"buildid\"\s+" | \
-              tr '[:blank:]"' ' ' | tr -s ' ' | awk '{print $2}')
+              tr '[:blank:]"' ' ' | awk '{print $2}')
 echo "local:  ${localbuild}"
 echo "remote: ${remotebuild}"
 ```

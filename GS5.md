@@ -48,7 +48,7 @@ remotebuild=$(./steamcmd.sh +app_info_print "${APPID}" +quit | grep -EA 1000 \
               "^\s+\"branches\"$" | grep -EA 5 "^\s+\"public\"$" | grep -m 1 \
               -EB 10 "^\s+}$" | grep -E "^\s+\"buildid\"\s+" | \
               tr '[:blank:]"' ' ' | awk '{print $2}')
-if [ -z "${remotebuild}" ] && [ "${localbuild}" != "${remotebuild}" ]; then
+if [ -n "${remotebuild}" ] && [ "${localbuild}" != "${remotebuild}" ]; then
     ./steamcmd.sh +login anonymous +force_install_dir ../${GAME} \
     +app_update ${APPID} +quit
     touch /home/steam/restart_${GAME}

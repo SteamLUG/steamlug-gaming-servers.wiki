@@ -40,11 +40,11 @@ stop() {
 #!/bin/bash
 APPID="$1"
 GAME="$2"
-cd steamcmd
+cd "${HOME}/steamcmd"
 localbuild=$(grep buildid "${HOME}/${GAME}/steamapps/appmanifest_${APPID}.acf"\
              | tr '[:blank:]"' ' ' | awk '{print $2}')
-remotebuild=$(./steamcmd.sh +login anonymous +app_info_print "${APPID}" \
-              +app_info_print "${APPID}" +quit | grep -EA 1000 \
+./steamcmd.sh +login anonymous +quit
+remotebuild=$(./steamcmd.sh +app_info_print "${APPID}" +quit | grep -EA 1000 \
               "^\s+\"branches\"$" | grep -EA 5 "^\s+\"public\"$" | grep -m 1 \
               -EB 10 "^\s+}$" | grep -E "^\s+\"buildid\"\s+" | \
               tr '[:blank:]"' ' ' | awk '{print $2}')
@@ -62,7 +62,9 @@ update ()
     su - steam -c "/home/steam/update.sh ${APPID} ${GAME}"
     if [ -f /home/steam/restart_${GAME} ]; then
         #todo: do this better / handle shards
-        if [ "${GAME}" == "csgo" ]; then
+        if [ "${GAME}" == "cstrike" ];then
+            /etc/init.d/cstrikeds restart
+        elif [ "${GAME}" == "csgo" ]; then
             /etc/init.d/csgods restart
         elif [ "${GAME}" == "fof" ]; then
             /etc/init.d/fistfulds restart
@@ -70,6 +72,10 @@ update ()
         rm /home/steam/restart_${GAME}
     fi
 }
+
+APPID="90"
+GAME="cstrike"
+update
 
 APPID="740"
 GAME="csgo"
@@ -83,19 +89,24 @@ update
 ```
 #!/bin/bash
 GAME="$1"
-if [[ "$1" == "csgo" ]]; then
+if [[ "$1" == "cstrike" ]]; then
+    APPID="90"
+elif [[ "$1" == "csgo" ]]; then
     APPID="740"
 elif [[ "$1" == "fof" ]]; then
     APPID="295230"
 else
-    echo "Specify csgo or fof"
+    echo "Specify cstrike, csgo or fof"
     exit 1
 fi
-cd steamcmd
+cd "${HOME}/steamcmd"
 localbuild=$(grep buildid "${HOME}/${GAME}/steamapps/appmanifest_${APPID}.acf"\
              | tr '[:blank:]"' ' ' | awk '{print $2}')
-remotebuild=$(./steamcmd.sh +login anonymous +app_info_print "${APPID}" \
-              +app_info_print "${APPID}" +quit | grep -EA 1000 \
+
+#try to fix old remote buildid
+./steamcmd.sh +login anonymous +quit
+
+remotebuild=$(./steamcmd.sh +app_info_print "${APPID}" +quit | grep -EA 1000 \
               "^\s+\"branches\"$" | grep -EA 5 "^\s+\"public\"$" | grep -m 1 \
               -EB 10 "^\s+}$" | grep -E "^\s+\"buildid\"\s+" | \
               tr '[:blank:]"' ' ' | awk '{print $2}')

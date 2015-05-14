@@ -64,14 +64,8 @@ update ()
 {
     su - steam -c "/home/steam/update.sh ${APPID} ${GAME}"
     if [ -f /home/steam/restart_${GAME} ]; then
-        #todo: do this better / handle shards
-        if [ "${GAME}" == "cstrike" ];then
-            /etc/init.d/cstrikeds restart
-        elif [ "${GAME}" == "csgo" ]; then
-            /etc/init.d/csgods restart
-        elif [ "${GAME}" == "fof" ]; then
-            /etc/init.d/fistfulds restart
-        fi
+        #restart all services that start with the game's name and ends with ds
+        find /etc/init.d/ -name "${GAME}*ds" -exec '{}' restart \;
         rm /home/steam/restart_${GAME}
     fi
 }

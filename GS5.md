@@ -86,16 +86,19 @@ update
 ```
 #!/bin/bash
 GAME="$1"
-if [[ "$1" == "cstrike" ]]; then
-    APPID="90"
-elif [[ "$1" == "csgo" ]]; then
-    APPID="740"
-elif [[ "$1" == "fof" ]]; then
-    APPID="295230"
-else
-    echo "Specify cstrike, csgo or fof"
-    exit 1
-fi
+case $GAME in
+cstrike)
+    APPID="90" ;;
+csgo)
+    APPID="740" ;;
+nucleardawn)
+    APPID="111710" ;;
+fof)
+    APPID="295230" ;;
+*)
+    echo "Specify cstrike, csgo, nucleardawn or fof"
+    exit 1 ;;
+esac
 cd "${HOME}/steamcmd"
 localbuild=$(grep buildid "${HOME}/${GAME}/steamapps/appmanifest_${APPID}.acf"\
              | tr '"' ' ' | awk '{print $2}')

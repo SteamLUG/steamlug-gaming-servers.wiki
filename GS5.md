@@ -12,6 +12,8 @@ depend() {
 }
 
 GAME="csgo"
+GAME_LONG="Counter-Strike: GO Dedicated Server"
+DAEMON="srcds_run"
 DAEMON_OPTS="-game ${GAME} +game_type 0 +game_mode 0 +mapgroup mg_active +map de_dust2 -port 27015"
 SHARD="csgods"
 PIDFILE=/run/steam/${SHARD}.pid
@@ -21,15 +23,15 @@ start_pre() {
 }
 
 start() {
-	ebegin "Starting Counter-Strike: GO Dedicated Server: ${SHARD}"
+	ebegin "Starting ${GAME_LONG}: ${SHARD}"
 	start-stop-daemon --start --pidfile ${PIDFILE} --exec su -- steam -c \
-	"cd /home/steam/${GAME}; screen -m -d -S ${SHARD} ./srcds_run $DAEMON_OPTS"
+	"cd /home/steam/${GAME}; screen -m -d -S ${SHARD} ./$DAEMON $DAEMON_OPTS"
 	ps ax | grep -i SCREEN | grep -i ${SHARD} | awk '{print $1}' > $PIDFILE
 	eend $?
 }
 
 stop() {
-	ebegin "Stopping Counter-Strike: GO Dedicated Server: ${SHARD}"
+	ebegin "Stopping ${GAME_LONG}: ${SHARD}"
 	start-stop-daemon --stop --pidfile ${PIDFILE}
 	eend $?
 }

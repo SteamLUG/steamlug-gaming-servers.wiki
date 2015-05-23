@@ -24,8 +24,7 @@ start() {
 	ebegin "Starting Counter-Strike: GO Dedicated Server: ${SHARD}"
 	start-stop-daemon --start --pidfile ${PIDFILE} --exec su -- steam -c \
 	"cd /home/steam/${GAME}; screen -m -d -S ${SHARD} ./srcds_run $DAEMON_OPTS"
-	ps aux | grep -v grep | grep -i SCREEN | grep -i ${SHARD} | \
-	awk '{print $2}' > $PIDFILE
+	ps ax | grep -i SCREEN | grep -i ${SHARD} | awk '{print $1}' > $PIDFILE
 	eend $?
 }
 

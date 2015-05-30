@@ -25,7 +25,7 @@ start_pre() {
 start() {
 	ebegin "Starting ${GAME_LONG}: ${SHARD}"
 	start-stop-daemon --start --pidfile ${PIDFILE} --exec su -- steam -c \
-	"cd /home/steam/${GAME}; screen -m -d -S ${SHARD} ./$DAEMON $DAEMON_OPTS"
+	"cd /home/steam/${GAME}; screen -mdS ${SHARD} ./$DAEMON $DAEMON_OPTS"
 	ps ax | grep -i SCREEN | grep -i ${SHARD} | awk '{print $1}' > $PIDFILE
 	eend $?
 }
@@ -60,6 +60,8 @@ if [ -n "${remotebuild}" ] && [ "${localbuild}" != "${remotebuild}" ]; then
                  "${HOME}/${GAME}/steamapps/appmanifest_${APPID}.acf" \
                  | tr '"' ' ' | awk '{print $2}')
     if [ "${localbuild}" != "${remotebuild}" ]; then
+        echo "[$(date '+%F %T')] ${GAME}: ${localbuild} != ${remotebuild}" \
+        >> ${HOME}/update.log
         ./steamcmd.sh +login anonymous +force_install_dir ../${GAME} \
         +app_update ${APPID} validate +quit
     fi

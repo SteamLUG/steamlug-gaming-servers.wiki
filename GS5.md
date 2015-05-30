@@ -55,6 +55,14 @@ remotebuild=$(./steamcmd.sh +login anonymous +app_info_print "${APPID}" +quit \
 if [ -n "${remotebuild}" ] && [ "${localbuild}" != "${remotebuild}" ]; then
     ./steamcmd.sh +login anonymous +force_install_dir ../${GAME} \
     +app_update ${APPID} +quit
+    #if buildid does not match after update, then do a validate pass
+    localbuild=$(grep buildid \
+                 "${HOME}/${GAME}/steamapps/appmanifest_${APPID}.acf" \
+                 | tr '"' ' ' | awk '{print $2}')
+    if [ "${localbuild}" != "${remotebuild}" ]; then
+        ./steamcmd.sh +login anonymous +force_install_dir ../${GAME} \
+        +app_update ${APPID} validate +quit
+    fi
     touch /home/steam/restart_${GAME}
 fi
 ```

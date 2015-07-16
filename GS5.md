@@ -53,6 +53,9 @@ remotebuild=$(./steamcmd.sh +login anonymous +app_info_print "${APPID}" +quit \
               "^\s+\"public\"$" | grep -m 1 -EB 10 "^\s+}$" | grep -E \
               "^\s+\"buildid\"\s+" | tr '"' ' ' | awk '{print $2}')
 if [ -n "${remotebuild}" ] && [ "${localbuild}" != "${remotebuild}" ]; then
+    find /etc/init.d/ -name "${GAME}*ds" -exec sh -c 'screen -S \
+      $(basename "{}") -p 0 -X stuff \
+      "say Automated server update detected...$(printf \\r)"' \;
     ./steamcmd.sh +login anonymous +force_install_dir ../${GAME} \
     +app_update ${APPID} +quit
     #if buildid does not match after update, then do a validate pass
@@ -62,10 +65,16 @@ if [ -n "${remotebuild}" ] && [ "${localbuild}" != "${remotebuild}" ]; then
     if [ "${localbuild}" != "${remotebuild}" ]; then
         echo "[$(date '+%F %T')] ${GAME}: ${localbuild} != ${remotebuild}" \
         >> ${HOME}/update.log
+        find /etc/init.d/ -name "${GAME}*ds" -exec sh -c 'screen -S \
+          $(basename "{}") -p 0 -X stuff \
+          "say Oh No! Something went wrong! Trying harder...$(printf \\r)"' \;
         ./steamcmd.sh +login anonymous +force_install_dir ../${GAME} \
         +app_update ${APPID} validate +quit
     fi
-    touch /home/steam/restart_${GAME}
+    find /etc/init.d/ -name "${GAME}*ds" -exec sh -c 'screen -S \
+      $(basename "{}") -p 0 -X stuff \
+      "say Update complete, restarting server.$(printf \\r)"' \;
+    touch ${HOME}/restart_${GAME}
 fi
 ```
 ## The cron job that calls the update script
